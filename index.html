@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>빵쮸 비서실 · 지우님 전용</title>
+<meta name="description" content="지우 님 전용 빵쮸 비서실 — 오피스 맵, 회의실, 작업실, 비서현황, AI 한도, 메모" />
+<meta name="theme-color" content="#f7ecdb" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="crown" aria-hidden="true">👑</span>
+      <div class="brandText">
+        <h1>빵쮸 비서실</h1>
+        <p class="owner"><span class="dot dotGreen" aria-hidden="true"></span>지우님 전용</p>
+      </div>
+    </div>
+    <div class="connPill" id="connPill" role="status" aria-live="polite">
+      <span class="dot dotGreen" aria-hidden="true"></span><span id="connText">실시간 연결</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 메뉴">
+    <button class="tab isActive" role="tab" id="tab-map" aria-selected="true" aria-controls="panel-map" data-tab="map">🗺️ 오피스 맵</button>
+    <button class="tab" role="tab" id="tab-meeting" aria-selected="false" aria-controls="panel-meeting" data-tab="meeting">💬 회의실</button>
+    <button class="tab" role="tab" id="tab-work" aria-selected="false" aria-controls="panel-work" data-tab="work">📋 작업실</button>
+    <button class="tab" role="tab" id="tab-team" aria-selected="false" aria-controls="panel-team" data-tab="team">📊 비서현황</button>
+    <button class="tab" role="tab" id="tab-quota" aria-selected="false" aria-controls="panel-quota" data-tab="quota">⚡ AI한도</button>
+    <button class="tab" role="tab" id="tab-memo" aria-selected="false" aria-controls="panel-memo" data-tab="memo">📝 메모</button>
+  </nav>
+
+  <main class="main">
+
+    <section class="banner" aria-label="비서실 안내">
+      <span class="bannerBadge">👑 빵쮸 비서실 본부</span>
+      <h2 id="bannerHeadline">지우 님, 비서들이 대기 중이에요</h2>
+      <p id="bannerSubline">방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
+    </section>
+
+    <div class="chips" role="group" aria-label="보기 설정">
+      <div class="chipRow">
+        <button class="chip isOn" id="chipBase" type="button" aria-pressed="true">🗺️ 기본</button>
+        <button class="chip" id="chipClay" type="button" aria-pressed="false">🧸 클레이</button>
+        <button class="chip isOn" id="chipMotion" type="button" aria-pressed="true">✨ 움직임 ON</button>
+      </div>
+      <div class="chipRow">
+        <span class="pill" id="pillRooms"><span class="dot dotGreen" aria-hidden="true"></span>3개 방 가동</span>
+        <span class="pill" id="pillMembers"><span aria-hidden="true">👥</span> ON 5명</span>
+      </div>
+    </div>
+
+    <!-- 오피스 맵 -->
+    <section class="panel isActive" id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+      <div class="mapCard">
+        <div class="mapStage" id="mapStage">
+          <img class="mapImg" id="mapImg" src="assets/office-clay.png" alt="따뜻한 우드톤 3D 클레이 스타일의 빵쮸 비서실 오피스. 대회의실 회의 테이블, 지휘실 책상, 라운지 소파에 귀여운 클레이 비서들이 앉아 있어요." />
+          <div class="pins" id="pins"></div>
+          <div class="mapLoading" id="mapLoading">오피스를 불러오는 중…</div>
+        </div>
+      </div>
+      <p class="mapHint">방 이름을 눌러 들어가 보세요 👆</p>
+      <div class="roomCards" id="roomCards"></div>
+    </section>
+
+    <!-- 회의실 -->
+    <section class="panel" id="panel-meeting" role="tabpanel" aria-labelledby="tab-meeting" hidden>
+      <div class="sectionHead">
+        <h2>💬 회의실</h2>
+        <p>비서들과 이야기를 나눠 보세요. 남긴 말은 이 브라우저에 저장돼요.</p>
+      </div>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <label class="srOnly" for="msgInput">회의실에 남길 말</label>
+        <textarea id="msgInput" rows="2" maxlength="300" placeholder="빵쮸에게 한마디 (예: 내일 브리핑은 조금 더 일찍!)"></textarea>
+        <button class="primary" type="submit">보내기</button>
+      </form>
+    </section>
+
+    <!-- 작업실 -->
+    <section class="panel" id="panel-work" role="tabpanel" aria-labelledby="tab-work" hidden>
+      <div class="sectionHead">
+        <h2>📋 작업실</h2>
+        <p>지금 돌아가고 있는 루틴과 할 일이에요.</p>
+      </div>
+      <div class="filterRow" id="taskFilters" role="group" aria-label="작업 필터">
+        <button class="filter isActive" data-filter="all" type="button">전체</button>
+        <button class="filter" data-filter="진행 중" type="button">진행 중</button>
+        <button class="filter" data-filter="대기" type="button">대기</button>
+        <button class="filter" data-filter="예약" type="button">예약</button>
+      </div>
+      <div class="taskList" id="taskList"></div>
+    </section>
+
+    <!-- 비서현황 -->
+    <section class="panel" id="panel-team" role="tabpanel" aria-labelledby="tab-team" hidden>
+      <div class="sectionHead">
+        <h2>📊 비서현황</h2>
+        <p>지우 님을 돕는 비서 다섯 명이에요.</p>
+      </div>
+      <div class="teamList" id="teamList"></div>
+    </section>
+
+    <!-- AI한도 -->
+    <section class="panel" id="panel-quota" role="tabpanel" aria-labelledby="tab-quota" hidden>
+      <div class="sectionHead">
+        <h2>⚡ AI 한도</h2>
+        <p id="quotaNote">오늘 비서실이 쓴 양이에요.</p>
+      </div>
+      <div class="quotaList" id="quotaList"></div>
+      <p class="fineprint" id="quotaReset"></p>
+    </section>
+
+    <!-- 메모 -->
+    <section class="panel" id="panel-memo" role="tabpanel" aria-labelledby="tab-memo" hidden>
+      <div class="sectionHead">
+        <h2>📝 메모</h2>
+        <p>지우 님의 메모를 붙여 두는 자리예요.</p>
+      </div>
+      <form class="memoForm" id="memoForm">
+        <label class="srOnly" for="memoInput">새 메모</label>
+        <input id="memoInput" type="text" maxlength="120" placeholder="떠오른 생각을 적어 두세요" />
+        <button class="primary" type="submit">추가</button>
+      </form>
+      <div class="memoList" id="memoList"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <button class="ghost" id="openSettings" type="button">⚙️ 동기화 설정</button>
+    <p>빵쮸 비서실 · 지우님 전용 · 예시 데이터로 채워진 데모 페이지예요</p>
+  </footer>
+</div>
+
+<!-- 방 상세 모달 -->
+<div class="modal" id="roomModal" hidden>
+  <div class="modalBackdrop" data-close="roomModal"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+    <div class="sheetGrip" aria-hidden="true"></div>
+    <button class="sheetClose" data-close="roomModal" aria-label="닫기">✕</button>
+    <div class="roomHead">
+      <span class="roomEmoji" id="roomEmoji">🏛️</span>
+      <div>
+        <h2 id="roomTitle">대회의실</h2>
+        <p class="roomStatus" id="roomStatus">회의 중</p>
+      </div>
+    </div>
+    <div class="roomBody">
+      <p class="roomActivity" id="roomActivity"></p>
+      <p class="roomDetail" id="roomDetail"></p>
+      <div class="roomMeta">
+        <div><span class="metaLabel">지금</span><strong id="roomNow"></strong></div>
+        <div><span class="metaLabel">들어온 시각</span><strong id="roomSince"></strong></div>
+      </div>
+      <div class="members">
+        <span class="metaLabel">함께 있는 비서</span>
+        <div class="memberRow" id="roomMembers"></div>
+      </div>
+    </div>
+    <button class="primary wide" id="roomEnter" type="button">이 방에서 이야기하기</button>
+  </div>
+</div>
+
+<!-- 설정 모달 -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modalBackdrop" data-close="settingsModal"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheetGrip" aria-hidden="true"></div>
+    <button class="sheetClose" data-close="settingsModal" aria-label="닫기">✕</button>
+    <h2 id="settingsTitle">⚙️ 동기화 설정</h2>
+    <p class="sheetText">
+      메모와 회의실 기록은 이 브라우저(localStorage)에 저장돼요.
+      Firebase Realtime Database 주소를 넣으면 여러 기기에서 같은 비서실을 볼 수 있어요.
+    </p>
+    <label class="field">
+      <span>Firebase Realtime DB URL</span>
+      <input id="fbUrl" type="url" inputmode="url" placeholder="https://my-office.firebaseio.com" autocomplete="off" />
+    </label>
+    <div class="rowButtons">
+      <button class="primary" id="saveSync" type="button">저장</button>
+      <button class="ghost" id="clearSync" type="button">연결 해제</button>
+      <button class="ghost" id="reloadState" type="button">state.json 새로고침</button>
+    </div>
+    <p class="fineprint" id="syncStatus">아직 연결된 실시간 DB가 없어요. 지금은 이 기기에만 저장됩니다.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
