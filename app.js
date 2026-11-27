@@ -61,9 +61,12 @@
   }
 
   function todayLabel() {
-    return new Intl.DateTimeFormat("ko-KR", {
+    const parts = new Intl.DateTimeFormat("ko-KR", {
       timeZone: SEOUL, month: "2-digit", day: "2-digit"
-    }).format(new Date()).replace(/\.$/, "");
+    }).formatToParts(new Date());
+    const m = (parts.find((p) => p.type === "month") || {}).value || "";
+    const d = (parts.find((p) => p.type === "day") || {}).value || "";
+    return `${m}-${d}`;
   }
 
   let toastTimer = null;
