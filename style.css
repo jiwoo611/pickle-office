@@ -230,6 +230,8 @@ body {
   aspect-ratio: 1448 / 1086;
 }
 
+.mapPicture { display: block; width: 100%; height: 100%; }
+
 .mapImg {
   display: block;
   width: 100%;
@@ -247,7 +249,7 @@ body.clayMode .mapImg { filter: saturate(1.06) contrast(1.02); }
   background: #2a1c14;
   transition: opacity .4s ease;
 }
-.mapLoading.isHidden { opacity: 0; pointer-events: none; }
+.mapLoading.isHidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .pins { position: absolute; inset: 0; }
 
